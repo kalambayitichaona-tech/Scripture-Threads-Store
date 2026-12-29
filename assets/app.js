@@ -220,7 +220,7 @@ async function placeOrder() {
     } catch (e) { console.error(e); }
     sending = false;
     if (failed) return showStatus('Your order was not sent. Your cart is saved, please try again.');
-    showStatus(`Thank you, ${name}! Your order ($${total.toFixed(2)}) has been received.`);
+    showStatus(`Thank you, ${name}! Your order ($${total.toFixed(2)}) has been received.` + (CONFIG.PAYMENT_DETAILS ? `\n\nTo pay:\n${CONFIG.PAYMENT_DETAILS}` : ' We will contact you about payment.'));
   } else if (CONFIG.WHATSAPP_NUMBER) {
     const lines = cart.map(i => `- ${i.title}: ${i.details} ($${i.price})`);
     const text = `New order\n${lines.join('\n')}\nTotal: $${total.toFixed(2)}\nName: ${name}\nContact: ${contact}\nAddress: ${address}`;

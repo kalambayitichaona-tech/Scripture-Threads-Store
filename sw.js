@@ -1,5 +1,5 @@
 // Network first so updates show up; cache is the offline fallback.
-const CACHE = 'scripturethreads-v1';
+const CACHE = 'scripturethreads-v2';
 const FILES = [
   "./",
   "index.html",
