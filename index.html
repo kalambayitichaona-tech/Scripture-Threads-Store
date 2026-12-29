@@ -63,7 +63,7 @@
       <div class="bg-stone-800/70 border border-stone-700 rounded-2xl p-8 text-center">
         <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Featured Verse Print</p>
         <p class="font-serif-verse text-2xl sm:text-3xl text-amber-300 leading-snug mb-3">
-          “I CAN DO ALL THINGS THROUGH CHRIST WHO STRENGTHENS ME.”
+          “I CAN DO ALL THINGS THROUGH CHRIST WHO GIVES ME STRENGTH.”
         </p>
         <p class="text-sm text-stone-400 font-medium">— Philippians 4:13</p>
       </div>
@@ -86,7 +86,7 @@
           </svg>
           <div id="preview-print-box" class="absolute top-[26%] w-[44%] text-center px-2 select-none pointer-events-none text-white">
             <p id="preview-verse-text" class="font-serif-verse text-sm sm:text-base leading-snug break-words">
-              I can do all things through Christ who strengthens me.
+              I can do all things through Christ who gives me strength.
             </p>
             <p id="preview-verse-ref" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider mt-2 opacity-85">
               Philippians 4:13
@@ -133,15 +133,19 @@
         <!-- 3. Preset or Custom Bible Verse -->
         <div>
           <label class="block text-sm font-semibold mb-2">3. Pick a Preset Verse or Type Your Own</label>
+          <select id="translation-select" aria-label="Bible translation" onchange="applyTranslation()" class="w-full border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm mb-3 bg-white">
+            <option value="BSB">Berean Standard Bible (BSB)</option>
+            <option value="KJV">King James Version (KJV)</option>
+          </select>
           <select id="preset-select" onchange="applyPresetVerse()" class="w-full border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm mb-3 bg-white focus:outline-none focus:border-stone-900">
-            <option value="I can do all things through Christ who strengthens me.|Philippians 4:13">Philippians 4:13 — Strength</option>
-            <option value="Be strong and courageous. Do not be afraid; do not be discouraged.|Joshua 1:9">Joshua 1:9 — Courage</option>
-            <option value="The Lord is my shepherd, I lack nothing.|Psalm 23:1">Psalm 23:1 — Peace</option>
-            <option value="Walk by faith, not by sight.|2 Corinthians 5:7">2 Corinthians 5:7 — Faith</option>
-            <option value="Be still, and know that I am God.|Psalm 46:10">Psalm 46:10 — Stillness</option>
+            <option value="I can do all things through Christ who gives me strength.|Philippians 4:13">Philippians 4:13 — Strength</option>
+            <option value="Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.|Joshua 1:9">Joshua 1:9 — Courage</option>
+            <option value="The LORD is my shepherd; I shall not want.|Psalm 23:1">Psalm 23:1 — Peace</option>
+            <option value="For we walk by faith, not by sight.|2 Corinthians 5:7">2 Corinthians 5:7 — Faith</option>
+            <option value="Be still and know that I am God.|Psalm 46:10">Psalm 46:10 — Stillness</option>
           </select>
 
-          <textarea id="custom-verse-input" rows="2" maxlength="160" oninput="updateCustomText()" placeholder="Enter Bible verse text..." class="w-full border border-stone-300 rounded-lg px-3.5 py-2 text-sm mb-2 focus:outline-none focus:border-stone-900">I can do all things through Christ who strengthens me.</textarea>
+          <textarea id="custom-verse-input" rows="2" maxlength="160" oninput="updateCustomText()" placeholder="Enter Bible verse text..." class="w-full border border-stone-300 rounded-lg px-3.5 py-2 text-sm mb-2 focus:outline-none focus:border-stone-900">I can do all things through Christ who gives me strength.</textarea>
           <input id="custom-ref-input" type="text" maxlength="40" oninput="updateCustomText()" value="Philippians 4:13" placeholder="Scripture Reference (e.g., Romans 8:28)" class="w-full border border-stone-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-stone-900" />
         </div>
 

@@ -25,7 +25,7 @@ let customState = {
   fabricHex: '#1c1917',
   inkHex: '#ffffff',
   colorName: 'Midnight Black',
-  verse: 'I can do all things through Christ who strengthens me.',
+  verse: 'I can do all things through Christ who gives me strength.',
   reference: 'Philippians 4:13',
   fontClass: 'font-serif-verse'
 };
@@ -93,6 +93,29 @@ function selectColor(fabricHex, inkHex, colorName, btn) {
   document.getElementById('preview-print-box').style.color = inkHex;
 }
 
+const PRESETS = {
+  "BSB": [
+    "I can do all things through Christ who gives me strength.|Philippians 4:13",
+    "Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.|Joshua 1:9",
+    "The LORD is my shepherd; I shall not want.|Psalm 23:1",
+    "For we walk by faith, not by sight.|2 Corinthians 5:7",
+    "Be still and know that I am God.|Psalm 46:10"
+  ],
+  "KJV": [
+    "I can do all things through Christ which strengtheneth me.|Philippians 4:13",
+    "Be strong and of a good courage; be not afraid, neither be thou dismayed.|Joshua 1:9",
+    "The LORD is my shepherd; I shall not want.|Psalm 23:1",
+    "For we walk by faith, not by sight.|2 Corinthians 5:7",
+    "Be still, and know that I am God.|Psalm 46:10"
+  ]
+};
+
+function applyTranslation() {
+  const list = PRESETS[document.getElementById('translation-select').value];
+  Array.from(document.getElementById('preset-select').options).forEach((o, i) => o.value = list[i]);
+  applyPresetVerse();
+}
+
 function applyPresetVerse() {
   const val = document.getElementById('preset-select').value;
   const [verse, ref] = val.split('|');
@@ -118,11 +141,17 @@ function updateFontStyle() {
   customState.fontClass = fontClass;
 }
 
+// Label only verses that still match a preset exactly.
+function translationOf(verse) {
+  const chosen = document.getElementById('translation-select').value;
+  return PRESETS[chosen].some(p => p.split('|')[0] === verse) ? ` (${chosen})` : '';
+}
+
 function addCustomDesignToCart() {
   const size = document.getElementById('custom-size-select').value;
   cart.push({
     title: `Custom ${customState.garment} (${customState.reference || 'Custom Verse'})`,
-    details: `${customState.colorName} • Size ${size} • “${customState.verse}”`,
+    details: `${customState.colorName} • Size ${size} • “${customState.verse}”${translationOf(customState.verse)}`,
     font: customState.fontClass,
     price: customState.price,
     qty: 1
