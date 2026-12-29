@@ -227,11 +227,19 @@
         <button onclick="toggleCart(false)" class="text-stone-500 hover:text-stone-900 text-xl font-bold">&times;</button>
       </div>
 
+      <div id="order-success" role="status" class="hidden flex-1 overflow-y-auto p-8 flex-col items-center justify-center text-center">
+        <div class="w-16 h-16 rounded-full bg-stone-900 text-amber-400 flex items-center justify-center text-3xl mb-5" aria-hidden="true">✓</div>
+        <h4 class="text-2xl font-bold mb-2">Thank you</h4>
+        <p class="text-lg mb-4">We have received your order.</p>
+        <p id="success-detail" class="text-sm text-stone-600 leading-relaxed mb-8"></p>
+        <button type="button" onclick="toggleCart(false)" class="w-full bg-stone-900 text-white font-semibold py-3 rounded-xl">Continue Shopping</button>
+      </div>
+
       <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
         <p class="text-stone-500 text-sm text-center py-10">Your cart is empty.</p>
       </div>
 
-      <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-4 overflow-y-auto" style="max-height:65%">
+      <div id="checkout-panel" class="p-5 border-t border-stone-200 bg-stone-50 space-y-4 overflow-y-auto" style="max-height:65%">
         <div class="flex justify-between font-bold text-base">
           <span>Subtotal</span>
           <span id="cart-subtotal">$0.00</span>

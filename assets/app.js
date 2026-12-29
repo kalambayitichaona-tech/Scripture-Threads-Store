@@ -227,7 +227,16 @@ function saveAndRenderCart() {
   subtotalEl.textContent = `$${total.toFixed(2)}`;
 }
 
+function showSuccess(detail) {
+  const box = document.getElementById('order-success');
+  document.getElementById('success-detail').textContent = detail || '';
+  box.classList.toggle('hidden', detail === null);
+  box.classList.toggle('flex', detail !== null);
+  ['cart-items', 'checkout-panel'].forEach(id => document.getElementById(id).classList.toggle('hidden', detail !== null));
+}
+
 function toggleCart(open) {
+  showSuccess(null);
   document.getElementById('cart-drawer').classList.toggle('hidden', !open);
 }
 
@@ -277,8 +286,7 @@ async function placeOrder() {
     } catch (e) { console.error(e); }
     sending = false;
     if (failed) return showStatus('Your order was not sent. Your cart is saved, please try again.');
-    showStatus(`Thank you, ${name}! Your order ($${(total - off).toFixed(2)}) has been received.` + (CONFIG.PAYMENT_DETAILS ? `\n\nTo pay:\n${CONFIG.PAYMENT_DETAILS}` : ' We will contact you about payment.'));
-  } else if (CONFIG.WHATSAPP_NUMBER) {
+      } else if (CONFIG.WHATSAPP_NUMBER) {
     const lines = cart.map(i => `- ${i.title}: ${i.details} ($${i.price})`);
     const text = `New order\n${lines.join('\n')}\nTotal: $${total.toFixed(2)}\nName: ${name}\nContact: ${contact}\nAddress: ${address}`;
     window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
@@ -290,6 +298,14 @@ async function placeOrder() {
   cart = [];
   document.getElementById('vip-code-input').value = '';
   saveAndRenderCart();
+  ['checkout-name', 'checkout-email', 'checkout-address'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('order-status-msg').classList.add('hidden');
+  const due = total - off;
+  const next = due > 0
+    ? `Order total: $${due.toFixed(2)}. Our team will contact you shortly to confirm payment and delivery.`
+    : 'Your VIP gift covers this order, so there is nothing to pay. Our team will contact you shortly to arrange delivery.';
+  const pay = due > 0 && CONFIG.PAYMENT_DETAILS ? ` Payment details: ${CONFIG.PAYMENT_DETAILS}` : '';
+  showSuccess(next + pay);
 }
 
 renderProducts();
