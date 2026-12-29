@@ -16,3 +16,19 @@ alter table public.orders enable row level security;
 create policy "place orders" on public.orders
   for insert to anon with check (status = 'pending');
 grant insert on public.orders to anon;
+
+-- Readable list: one row per item. Private to you (not for website visitors).
+create view public.order_list with (security_invoker = true) as
+select o.id as order_no,
+       o.created_at at time zone 'Asia/Nicosia' as ordered_at,
+       o.customer_name, o.customer_contact, o.delivery_address,
+       i ->> 'title' as item,
+       i ->> 'details' as details,
+       (i ->> 'qty')::int as qty,
+       (i ->> 'price')::numeric as price,
+       o.total_amount as order_total,
+       o.status
+from public.orders o
+cross join lateral jsonb_array_elements(o.items) as i;
+
+revoke all on public.order_list from anon, authenticated;
