@@ -8,14 +8,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const SHAPES = {
   'Classic Tee': 'M115 35 L155 20 Q200 45 245 20 L285 35 L375 95 L340 165 L290 135 L290 430 L110 430 L110 135 L60 165 L25 95 Z',
-  'Oversized Tee': 'M105 40 L152 22 Q200 48 248 22 L295 40 L385 130 L340 205 L310 180 L310 440 L90 440 L90 180 L60 205 L15 130 Z',
-  'Fleece Hoodie': 'M120 80 Q120 8 200 8 Q280 8 280 80 L320 100 L385 340 L335 355 L295 210 L295 430 L105 430 L105 210 L65 355 L15 340 L80 100 Z'
+  'Oversized Tee': 'M105 40 L152 22 Q200 48 248 22 L295 40 L385 130 L340 205 L310 180 L310 440 L90 440 L90 180 L60 205 L15 130 Z'
 };
 
 const products = [
   { id: 1, name: 'Faith Over Fear Tee', verse: '2 Timothy 1:7', color: 'Midnight Black', bg: '#1c1917', text: '#ffffff', price: 28 },
   { id: 2, name: 'Still Waters Heavy Tee', verse: 'Psalm 23:2', color: 'Desert Sand', bg: '#e7dcc8', text: '#1c1917', price: 30 },
-  { id: 3, name: 'Unshakable Courage Hoodie', verse: 'Joshua 1:9', color: 'Forest Olive', bg: '#1e3a2f', text: '#f5f5f4', price: 48 },
+  { id: 3, name: 'Unshakable Courage Tee', verse: 'Joshua 1:9', color: 'Forest Olive', bg: '#1e3a2f', text: '#f5f5f4', price: 28 },
   { id: 4, name: 'Grace Abounds Oversized Tee', verse: '2 Corinthians 12:9', color: 'Pure White', bg: '#ffffff', text: '#1c1917', price: 34 }
 ];
 
@@ -33,7 +32,7 @@ let customState = {
 let cart = [];
 try {
   const saved = JSON.parse(localStorage.getItem('scripture_cart') || '[]');
-  if (Array.isArray(saved)) cart = saved;
+  if (Array.isArray(saved)) cart = saved.filter(i => !String(i.title).includes('Hoodie'));
 } catch (e) {}
 
 function renderProducts() {
@@ -153,6 +152,7 @@ function addCustomDesignToCart() {
     title: `Custom ${customState.garment} (${customState.reference || 'Custom Verse'})`,
     details: `${customState.colorName} • Size ${size} • “${customState.verse}”${translationOf(customState.verse)}`,
     font: customState.fontClass,
+    fit: customState.garment.includes('Oversized') ? 'oversized' : 'classic',
     price: customState.price,
     qty: 1
   });
@@ -166,6 +166,7 @@ function addProductToCart(id) {
   cart.push({
     title: p.name,
     details: `${p.color} • Size ${size} • ${p.verse}`,
+    fit: p.name.includes('Oversized') ? 'oversized' : 'classic',
     price: p.price,
     qty: 1
   });
@@ -178,7 +179,26 @@ function removeFromCart(index) {
   saveAndRenderCart();
 }
 
+const vipCode = () => document.getElementById('vip-code-input').value.trim().toUpperCase();
+
+// Preview only. The database checks the code and sets the real discount.
+function vipDiscount() {
+  if (!vipCode()) return 0;
+  return cart.filter(i => i.fit === 'classic').slice(0, 2).reduce((sum, i) => sum + Math.min(i.price, 30), 0);
+}
+
+function renderVipNote() {
+  const note = document.getElementById('vip-note');
+  const off = vipDiscount();
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  note.textContent = off
+    ? `If your code is valid: -$${off.toFixed(2)}, you pay $${(total - off).toFixed(2)}. It is checked when you order.`
+    : 'VIP codes apply to Classic-fit shirts only.';
+  note.classList.toggle('hidden', !vipCode());
+}
+
 function saveAndRenderCart() {
+  renderVipNote();
   try { localStorage.setItem('scripture_cart', JSON.stringify(cart)); } catch (e) {}
   document.getElementById('cart-count').textContent = cart.reduce((sum, i) => sum + i.qty, 0);
   const container = document.getElementById('cart-items');
@@ -230,6 +250,9 @@ async function placeOrder() {
   }
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const code = vipCode();
+  const off = vipDiscount();
+  if (code && !off) return showStatus('Add a Classic-fit shirt to use a VIP code, or clear the code.');
 
   if (supabaseClient) {
     sending = true;
@@ -242,14 +265,19 @@ async function placeOrder() {
         delivery_address: address,
         items: cart,
         total_amount: total,
-        status: 'pending'
+        status: 'pending',
+        ...(code ? { vip_code: code } : {})
       }]);
       failed = !!error;
+      if (error && error.message.includes('INVALID_VIP')) {
+        sending = false;
+        return showStatus('That VIP code is not valid or was already used. Your order was not sent.');
+      }
       if (error) console.error('Order failed:', error.message);
     } catch (e) { console.error(e); }
     sending = false;
     if (failed) return showStatus('Your order was not sent. Your cart is saved, please try again.');
-    showStatus(`Thank you, ${name}! Your order ($${total.toFixed(2)}) has been received.` + (CONFIG.PAYMENT_DETAILS ? `\n\nTo pay:\n${CONFIG.PAYMENT_DETAILS}` : ' We will contact you about payment.'));
+    showStatus(`Thank you, ${name}! Your order ($${(total - off).toFixed(2)}) has been received.` + (CONFIG.PAYMENT_DETAILS ? `\n\nTo pay:\n${CONFIG.PAYMENT_DETAILS}` : ' We will contact you about payment.'));
   } else if (CONFIG.WHATSAPP_NUMBER) {
     const lines = cart.map(i => `- ${i.title}: ${i.details} ($${i.price})`);
     const text = `New order\n${lines.join('\n')}\nTotal: $${total.toFixed(2)}\nName: ${name}\nContact: ${contact}\nAddress: ${address}`;
@@ -260,6 +288,7 @@ async function placeOrder() {
   }
 
   cart = [];
+  document.getElementById('vip-code-input').value = '';
   saveAndRenderCart();
 }
 
